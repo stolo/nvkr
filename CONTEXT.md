@@ -448,15 +448,31 @@ _Avoid_: Planner, harness
 A directory of validator registrations, organized as `{repository}/{suite-group}/{suite}.yaml`, separate from
 the producer catalog. Each registration describes one suite as a container command: its input roles, test
 origin, execution image and requirements. [ADR-24](docs/adr/0024-imported-validator-catalog.md) selects
-suites by ID or parent path and binds them to outputs of a completed Run; `validators run` executes them.
+suites by ID or parent path and binds them to outputs of a completed Run; `validators run` executes them. Binding
+a published release or one validation plan target is proposed in the same ADR.
 Existing legacy validation routes retain their separate admission and capture contracts.
 _Avoid_: Producer catalog, upstream test implementation, executable plugin, qualification policy
 
 **TestEnvironment**:
 Diagnostic execution configuration declaring the provider, capabilities, credential bindings and permitted
-network available to one validation invocation; the built-in `local` environment provides Docker. Distinct
-from the lifecycle Environment and Build identity ([ADR-24 §5](docs/adr/0024-imported-validator-catalog.md#5-admit-one-testenvironment-per-invocation)).
+network available to one validation invocation; the built-in `local` environment provides Docker. Proposed: it
+also offers sets of target platforms and property values, such as GPUs and Kubernetes minors, from which each
+invocation selects one combination.
+Distinct from the lifecycle Environment and Build identity ([ADR-24 §5](docs/adr/0024-imported-validator-catalog.md#5-admit-one-testenvironment-per-invocation)).
 _Avoid_: Environment, runner, provider credentials
+
+**Target platform**:
+Proposed: the platform of the hardware under test in one validation invocation, selected from those its
+TestEnvironment offers. Locally it is the host's. The runner platform, where the test container runs, is always the host's
+([ADR-24 §5](docs/adr/0024-imported-validator-catalog.md#5-admit-one-testenvironment-per-invocation)).
+_Avoid_: Architecture parameter, host platform
+
+**Suite parameter**:
+Proposed: a dynamic value a suite reads, named in its own validator registration with an optional default and
+supplied per invocation with `--parameters <key>=<value>` or by a plan target's test parameters. NVKR checks only the name and size; the suite owns
+the meaning. It never describes the environment and is never a credential
+([ADR-24 §13](docs/adr/0024-imported-validator-catalog.md#13-proposed-declare-suite-parameters)).
+_Avoid_: Capability, property, environment variable
 
 **Cluster observation**:
 A scoped, time-bounded record of discovered cluster facts, their sources and collection gaps. Raw AICR
@@ -574,6 +590,15 @@ qualification evidence. It is issued only after that evidence is authenticated o
 independently selected qualification identity, and is attested to the publication root under that identity.
 A manifest attachment alone is not a published release; tags, channels and revocation are separate.
 _Avoid_: Release clearance, ReleaseSet, qualified release, tag
+
+**Qualification policy**:
+NVKR's `nvkr.dev/qualification-policy/v1` trust and runtime file: the producer's source repository, workflow and
+default branch, from which a reader of a published release derives the root's signer identity and issuer, plus the
+pinned cosign and qualification settings. Release qualification, `release validation-plan` and the proposed
+`validators run --release` take it as `--qualification-policy`. NVKE's own policy document of streams and scopes
+shares the name but is a planner file that decides what to test and authenticates nothing
+([ADR-32 §3](docs/adr/0032-validation-plan.md#3-read-a-published-release-by-the-fast-route)).
+_Avoid_: Verification policy, stream schedule, test matrix
 
 **Qualification outcome**:
 An unsigned description of one release qualification attempt: passed, failed in qualification or manifest

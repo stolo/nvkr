@@ -83,7 +83,9 @@ acceptance (ADR-16/18).
 
 [ADR-24](adr/0024-imported-validator-catalog.md) separates imported-validator discovery from upstream
 test ownership: registered container commands select named outputs of a completed Run and execute in one
-admitted TestEnvironment through a single executor with fixed isolation.
+admitted TestEnvironment through a single executor with fixed isolation. It proposes binding a published release
+it authenticates itself, or one [ADR-32](adr/0032-validation-plan.md) plan target, so the same suites test what
+was published and run as an executor of a validation plan.
 Existing CLI and legacy validation diagnostics retain their separate admission and result contracts;
 catalog registration grants no qualification authority.
 
@@ -510,7 +512,7 @@ hosted execution, registry services, signing or operational release acceptance (
 | Artifact | Producer/packager → consumer | Exact blob or OCI bytes, separate from logical build identity |
 | Release content and evidence | Release/transport owners → verifier | Noncircular exact content subject and typed proof closure |
 | External test outputs | External producer → descriptive consumer | `testresults` owns bounded descriptions/serialization only; no execution, authentication or qualification authority |
-| Diagnostic validation selection | User → `validation` → completed Run | Registered suites bound to exact Run outputs in one TestEnvironment (ADR-24); the legacy profile route keeps separate check-instance/suite/harness selection; `lifecycle` authenticates product and tool publications and exports exact executable members; diagnostic execution cannot issue qualification authority |
+| Diagnostic validation selection | User → `validation` → completed Run (proposed: published release or plan target) | Registered suites bound to exact Run outputs in one TestEnvironment (ADR-24); release and plan-target binding is proposed and reads the release by ADR-32's fast route, so it is no membership evidence; the legacy profile route keeps separate check-instance/suite/harness selection; `lifecycle` authenticates product and tool publications and exports exact executable members; diagnostic execution cannot issue qualification authority |
 | Authenticated receipts | Owning verifier → authorized operation | Bound to exact subjects, roles, and policy; cannot be recreated by parsing |
 
 All structured identities use ADR-01's canonical codec and named digest families. The codec uses its specified
