@@ -449,29 +449,32 @@ A directory of validator registrations, organized as `{repository}/{suite-group}
 the producer catalog. Each registration describes one suite as a container command: its input roles, test
 origin, execution image and requirements. [ADR-24](docs/adr/0024-imported-validator-catalog.md) selects
 suites by ID or parent path and binds them to outputs of a completed Run; `validators run` executes them. Binding
-a published release or one validation plan target is proposed in the same ADR.
+a published release is proposed in the same ADR.
 Existing legacy validation routes retain their separate admission and capture contracts.
 _Avoid_: Producer catalog, upstream test implementation, executable plugin, qualification policy
 
 **TestEnvironment**:
 Diagnostic execution configuration declaring the provider, capabilities, credential bindings and permitted
 network available to one validation invocation; the built-in `local` environment provides Docker. Proposed: it
-also offers sets of target platforms and property values, such as GPUs and Kubernetes minors, from which each
-invocation selects one combination.
+offers capability values in two scopes, `runner` (checked against the host, never selected) and `target` (the
+hardware under test, such as architectures, GPUs and Kubernetes minors), from which each invocation selects one
+value per key.
 Distinct from the lifecycle Environment and Build identity ([ADR-24 §5](docs/adr/0024-imported-validator-catalog.md#5-admit-one-testenvironment-per-invocation)).
 _Avoid_: Environment, runner, provider credentials
 
-**Target platform**:
-Proposed: the platform of the hardware under test in one validation invocation, selected from those its
-TestEnvironment offers. Locally it is the host's. The runner platform, where the test container runs, is always the host's
+**Target capability**:
+Proposed: a key of the hardware under test, such as `arch`, `gpu` or `kube`, whose value one validation invocation
+selects with `--target <key>=<value>` from those its TestEnvironment offers and its suites allow. Target
+inputs bind to `linux/<target.arch>`; runner inputs bind to the host's `runner.platform`, which is checked and never
+selected. Locally the runner and the target are the same machine
 ([ADR-24 §5](docs/adr/0024-imported-validator-catalog.md#5-admit-one-testenvironment-per-invocation)).
-_Avoid_: Architecture parameter, host platform
+_Avoid_: Architecture parameter, property, host platform
 
 **Suite parameter**:
 Proposed: a dynamic value a suite reads, named in its own validator registration with an optional default and
-supplied per invocation with `--parameters <key>=<value>` or by a plan target's test parameters. NVKR checks only the name and size; the suite owns
-the meaning. It never describes the environment and is never a credential
-([ADR-24 §13](docs/adr/0024-imported-validator-catalog.md#13-proposed-declare-suite-parameters)).
+supplied per invocation with `--parameters <key>=<value>`. NVKR checks only the name and size; the suite owns the
+meaning. It never describes the hardware and is never a credential
+([ADR-24 §12](docs/adr/0024-imported-validator-catalog.md#12-proposed-pass-dynamic-suite-parameters)).
 _Avoid_: Capability, property, environment variable
 
 **Cluster observation**:

@@ -175,13 +175,11 @@ validator catalog), and its inputs and test environment. The executor job hands 
 validator catalog's loader (ADR-24) resolves the registration and admits it. The plan creates no registration and
 interprets none, and it carries no result. The other executor today, `nvke-e2e-gotest`, runs NVKE's suite directly.
 
-`validators run` takes suite selections and one local Run, existing or built first (ADR-24 §3). ADR-24 proposes two
-more input modes: a published release it authenticates itself (§10), and one target of a plan generated in the same
-workflow run (§11), which it consumes without reading the release again, as §4 requires. The target's `testEnv`
-selects a TestEnvironment whose `provider` must equal the target's, its `arch` capability selects the target
-platform, each other capability selects a value of the property with the same key, which must be in the set that
-environment offers (ADR-24 §5), and its `testParams` supply the suite's dynamic parameters, each a key its
-registration names (ADR-24 §13). No planner emits `validators` targets until those proposed modes are implemented.
+A target's `executor` and `suite` identify what runs it. Each executor's own contract defines the arguments it
+takes, and the executor job maps a target onto them; this ADR does not. For the `validators` executor that contract is
+ADR-24, which proposes binding a published release that `validators run` authenticates itself (ADR-24 §10). No
+planner emits `validators` targets until that release binding and ADR-24's declared TestEnvironments are
+implemented.
 
 A target's `suite` identifies the suite and nothing more. Until a `validators` executor exists, the `nvke/e2e`
 suite of `nvke-e2e-gotest` is an identifier owned by NVKE and unchecked by NVKR. The plan states that limit and
@@ -320,9 +318,9 @@ the `none` authority are repeated at every surface that prints one.
    Neither exists.
 3. **Share the test-origin derivation** between the validator catalog (ADR-24) and the planner, so one package owns the rule.
    ADR-24 §4 proposes that sharing for release binding; it lands with that implementation.
-4. **A `validators` executor.** ADR-24 §11 proposes how `validators run` consumes one target. Once it is implemented,
-   a planner emits `validators` targets that carry its suite IDs, and the executor job runs them through the catalog.
-   `nvke/e2e` is registered there or retired.
+4. **A `validators` executor.** Once ADR-24's release binding and declared TestEnvironments are implemented, a
+   planner emits `validators` targets that carry its suite IDs, and the executor job runs each through
+   `validators run` with the arguments ADR-24 defines. `nvke/e2e` is registered there or retired.
 5. **Context in NVKE's planner.** Its `Plan` takes no context. Request a context-taking `Plan` from NVKE, which
    lifts the child-process bound of §13.
 6. **Pin a tagged NVKE module** and record in this ADR which side owns the strategy contract, once NVKE tags a
@@ -341,7 +339,7 @@ the `none` authority are repeated at every surface that prints one.
     authenticates.
 11. **Require the checkout input of the end-to-end executor.** The executor's required inputs do not include
     `testOrigin`, and a supplied origin is checked for shape and component membership and not for equality with the
-    source the component's SBOM records. ADR-24 §11 proposes requiring it for the `validators` executor. Before the executor is enabled, require the input and check its repository,
+    source the component's SBOM records. The `validators` executor needs none, because `validators run` derives the origin from the release itself (ADR-24 §4). For the end-to-end executor, require the input and check its repository,
     commit and tree hash against the selected component's recorded source, and say which checks belong to planner
     resolution and which to standalone shape validation.
 
